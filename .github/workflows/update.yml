@@ -1,0 +1,46 @@
+# Moves the cask to Lydie's newest published release with signed dmgs (scripts/update-cask.ts).
+# Polls instead of being called from Lydie's release workflow, so no token crosses repositories.
+name: Update the cask
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/**, .github/workflows/update.yml]
+
+permissions: {}
+
+concurrency:
+  group: update-cask
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+
+      - run: bun test ./scripts
+
+      - name: Update Casks/lydie.rb
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bun scripts/update-cask.ts
+
+      - name: Commit
+        run: |
+          git diff --quiet && exit 0
+          version=$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/lydie.rb)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "lydie $version"
+          git push
