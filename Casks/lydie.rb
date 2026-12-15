@@ -1,9 +1,9 @@
 cask "lydie" do
   arch arm: "arm64", intel: "x64"
 
-  version "2.0.0-alpha.11"
-  sha256 arm:   "f1be4143b19541300c95f5e258d88253789e59be780532a043c2ae3bfea761c3",
-         intel: "3f3afca57494b02cfa8f939a4bc997d5e06f409d8d7b1df0d09c72a0626bb40b"
+  version "2.0.0-alpha.13"
+  sha256 arm:   "ba0a65b03f020a969f22bd240f812034bb420fcecfa93182e5488910fe737dbc",
+         intel: "67d4a1ccb825208415c832094c313f083014199de821b033f2733737669af2e2"
 
   url "https://github.com/lydiehq/lydie/releases/download/v#{version}/Lydie-#{version}-#{arch}.dmg",
       verified: "github.com/lydiehq/lydie/"
